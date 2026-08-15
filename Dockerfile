@@ -23,8 +23,8 @@ RUN pip install --no-cache-dir --upgrade -r requirements.txt
 # Copy the application code
 COPY . /code/
 
-# Expose the port the app runs on (Hugging Face Spaces default is 7860)
-EXPOSE 7860
+# Expose port (Koyeb handles routing, standard is 8000)
+EXPOSE 8000
 
-# Run the application with Uvicorn in production mode
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+# Run the application using the shell form to allow environment variable expansion for dynamic ports
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}

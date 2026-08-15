@@ -93,25 +93,28 @@ adyuta-ai/
    python -m pytest tests/
    ```
 
-## Deployment (Hugging Face Spaces)
+## Deployment (Koyeb)
 
-This repository is configured for free deployment on **Hugging Face Spaces** using a Docker Space.
+This repository is configured for free, automated deployment on **Koyeb** using the included `Dockerfile`.
 
 ### Setup Instructions
 
-1. Go to [Hugging Face Spaces](https://huggingface.co/spaces) and click **Create new Space**.
-2. Set a Space name and choose **Docker** as the Space SDK.
-3. Choose **Blank** as the Docker template.
-4. Clone your new Hugging Face Space repository locally, or push this existing codebase directly to the Space's Git remote.
-5. In the Hugging Face Space **Settings**, scroll down to **Variables and secrets**.
+1. Log in to [Koyeb](https://app.koyeb.com/) and click **Create Service**.
+2. Select **GitHub** as the deployment method and authorize your repository.
+3. Select your `adyuta-ai` repository and the `master` branch.
+4. **Builder**: Select **Dockerfile**.
+5. **Instance**: Select the **Eco Nano** free tier.
+6. **Environment variables**: Open the "Environment variables" section and add the required secrets (see below).
+7. **Exposed ports**: Ensure the port is set to `8000` (Path: `/`).
+8. Click **Deploy**. Koyeb will automatically build the Docker image and issue a secure HTTPS URL.
 
 ### Required Secrets
-You must add the following **New Secret** values in the Hugging Face dashboard (these are excluded from the Docker image for security):
+You must configure the following Environment Variables in the Koyeb dashboard:
 * `SECRET_KEY`: A strong 64+ character random string.
 * `ALGORITHM`: The JWT signing algorithm (e.g., `HS256`).
 * `ACCESS_TOKEN_EXPIRE_MINUTES`: Expiration time for tokens.
 * `CORS_ORIGINS`: JSON array of allowed origins (e.g., `["*"]`).
 
 ### Database / SQLite Note
-By default, the application uses local SQLite. **Hugging Face Spaces have ephemeral storage**, meaning your local SQLite database (`adyuta.db`) will be reset every time the Space restarts or goes to sleep.
-If you need persistent data, provision a free external database (like Supabase, Neon, or Render PostgreSQL) and add a `DATABASE_URL` secret in your Hugging Face Space settings with the external connection string.
+By default, the application will run using local SQLite. **However, Koyeb's free tier uses ephemeral file systems**, meaning your local SQLite database will be wiped and reset every time you trigger a new deployment.
+If you need persistent data, provision a free external PostgreSQL database (e.g., from Neon.tech or Supabase) and add a `DATABASE_URL` environment variable in Koyeb with your external connection string. The application will automatically detect it and use it instead of SQLite.
