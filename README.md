@@ -49,35 +49,69 @@ adyuta-ai/
 
 ## Getting Started
 
-1. Install dependencies:
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/Nithin2005-design/adyuta-ai.git
+   cd adyuta-ai
+   ```
+
+2. **Create a virtual environment**:
+   ```bash
+   python -m venv venv
+   # On Windows:
+   venv\Scripts\activate
+   # On macOS/Linux:
+   source venv/bin/activate
+   ```
+
+3. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-2. Run application locally:
+4. **Configure `.env`**:
+   Create a `.env` file in the root directory and add the following:
+   ```env
+   SECRET_KEY=your_secure_random_string_here
+   ALGORITHM=HS256
+   ACCESS_TOKEN_EXPIRE_MINUTES=30
+   CORS_ORIGINS=["*"]
+   DATABASE_URL=sqlite:///./adyuta.db
+   ```
+
+5. **Run the API locally**:
    ```bash
    uvicorn app.main:app --reload
    ```
 
-## Deployment (Render)
+6. **Access Documentation**:
+   Once running, you can interact with the API through the auto-generated Swagger UI at:
+   [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-This repository is configured for native deployment on Render via the included `render.yaml`. 
+7. **Run tests**:
+   ```bash
+   python -m pytest tests/
+   ```
 
-### Native Web Service Deployment
-Render will automatically detect the Python environment from `requirements.txt`.
+## Deployment (Hugging Face Spaces)
 
-* **Build Command**: `pip install -r requirements.txt`
-* **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+This repository is configured for free deployment on **Hugging Face Spaces** using a Docker Space.
 
-### Environment Variables
-You must define the following environment variables in the Render dashboard (or they will be read from `render.yaml` automatically):
+### Setup Instructions
+
+1. Go to [Hugging Face Spaces](https://huggingface.co/spaces) and click **Create new Space**.
+2. Set a Space name and choose **Docker** as the Space SDK.
+3. Choose **Blank** as the Docker template.
+4. Clone your new Hugging Face Space repository locally, or push this existing codebase directly to the Space's Git remote.
+5. In the Hugging Face Space **Settings**, scroll down to **Variables and secrets**.
+
+### Required Secrets
+You must add the following **New Secret** values in the Hugging Face dashboard (these are excluded from the Docker image for security):
 * `SECRET_KEY`: A strong 64+ character random string.
-* `ALGORITHM`: The JWT signing algorithm (e.g. `HS256`).
+* `ALGORITHM`: The JWT signing algorithm (e.g., `HS256`).
 * `ACCESS_TOKEN_EXPIRE_MINUTES`: Expiration time for tokens.
-* `CORS_ORIGINS`: JSON array of allowed origins, e.g., `["https://your-frontend.com"]`.
-* `DATABASE_URL`: Connection string for the database.
+* `CORS_ORIGINS`: JSON array of allowed origins (e.g., `["*"]`).
 
 ### Database / SQLite Note
-By default, the application uses SQLite. **Render's native file system is ephemeral**, meaning if you deploy without a persistent disk, your local SQLite database will be wiped out on every new deployment. 
-
-To solve this, the included `render.yaml` provisions a **Persistent Disk** mounted to `/data` and sets `DATABASE_URL=sqlite:////data/adyuta.db`. If you prefer a more scalable solution, delete the `disk` block and provision a **Render PostgreSQL** database, then set `DATABASE_URL` to your Postgres connection string.
+By default, the application uses local SQLite. **Hugging Face Spaces have ephemeral storage**, meaning your local SQLite database (`adyuta.db`) will be reset every time the Space restarts or goes to sleep.
+If you need persistent data, provision a free external database (like Supabase, Neon, or Render PostgreSQL) and add a `DATABASE_URL` secret in your Hugging Face Space settings with the external connection string.

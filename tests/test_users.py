@@ -71,6 +71,16 @@ def test_list_users(client):
     assert response.status_code == 200
     assert len(response.json()) > 0
 
+def test_list_users_pagination(client):
+    token = get_auth_token(client)
+    # Get all users with limit 1
+    response = client.get(
+        "/users?skip=0&limit=1",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 200
+    assert len(response.json()) <= 1
+
 def test_search_users(client):
     token = get_auth_token(client)
     response = client.get(
@@ -98,6 +108,31 @@ def test_update_user(client):
     assert update_response.status_code == 200
     assert update_response.json()["age"] == 23
     assert update_response.json()["name"] == "Eve Smith"
+
+def test_update_user_validation(client):
+    # Create user to update
+    response = client.post(
+        "/users",
+        json={"name": "Grace", "age": 22, "email": "grace@example.com", "password": "password123"},
+    )
+    user_id = response.json()["id"]
+    token = get_auth_token(client, "grace@example.com", "password123")
+
+    # Invalid age
+    update_response = client.put(
+        f"/users/{user_id}",
+        json={"age": -5},
+        headers={"Authorization": f"Bearer {token}"}
+    )
+    assert update_response.status_code == 422
+
+    # Password too short
+    update_response = client.put(
+        f"/users/{user_id}",
+        json={"password": "short"},
+        headers={"Authorization": f"Bearer {token}"}
+    )
+    assert update_response.status_code == 422
     
 def test_delete_user(client):
     # Create an admin/active user
